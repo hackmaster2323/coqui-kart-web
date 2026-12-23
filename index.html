@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
   <title>Coqui Kart PR</title>
   <style>
-    html, body { margin: 0; height: 100%; overflow: hidden; background: #145c9e; color: #fff; font-family: system-ui, sans-serif; }
+    html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; -webkit-user-select: none; user-select: none; background: #145c9e; color: #fff; font-family: system-ui, sans-serif; }
     canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
     #carga { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
     #carga b { font-size: 34px; }
@@ -24,6 +24,8 @@
   <script>
     const canvas = document.querySelector('#unity-canvas');
     const dedo = matchMedia('(pointer: coarse)').matches;
+    // que arrastrar un dedo mientras se maneja no mueva ni recargue la pagina
+    document.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
     createUnityInstance(canvas, {
       dataUrl: "Build/web.data.unityweb",
       frameworkUrl: "Build/web.framework.js.unityweb",
@@ -33,7 +35,7 @@
       productName: "Coqui Kart PR",
       productVersion: "1.0",
       // en el telefono, menos puntos por pantalla para que no vaya lento
-      devicePixelRatio: dedo ? Math.min(devicePixelRatio, 1.5) : devicePixelRatio,
+      devicePixelRatio: dedo ? Math.min(devicePixelRatio, 1.25) : devicePixelRatio,
     }, p => document.querySelector('#avance').style.width = Math.round(p * 100) + '%')
       .then(() => { document.querySelector('#carga').remove(); canvas.focus(); })
       .catch(e => document.querySelector('#texto').textContent = 'No se pudo cargar: ' + e);
