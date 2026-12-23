@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Coqui Kart PR</title>
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #145c9e; color: #fff; font-family: system-ui, sans-serif; }
+    canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+    #carga { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
+    #carga b { font-size: 34px; }
+    #barra { width: min(320px, 70vw); height: 14px; border: 2px solid #fff; border-radius: 10px; overflow: hidden; }
+    #avance { width: 0; height: 100%; background: #ffc629; }
+    /* en el telefono parado no se puede jugar */
+    #girar { display: none; position: fixed; inset: 0; z-index: 2; background: #145c9e; align-items: center; justify-content: center; padding: 30px; font-size: 26px; text-align: center; }
+    @media (orientation: portrait) and (pointer: coarse) { #girar { display: flex; } }
+  </style>
+</head>
+<body>
+  <canvas id="unity-canvas" tabindex="-1"></canvas>
+  <div id="carga"><b>Coqui Kart PR</b><div id="barra"><div id="avance"></div></div><span id="texto">Cargando…</span></div>
+  <div id="girar">Gira el teléfono para jugar</div>
+  <script src="Build/web.loader.js"></script>
+  <script>
+    const canvas = document.querySelector('#unity-canvas');
+    const dedo = matchMedia('(pointer: coarse)').matches;
+    createUnityInstance(canvas, {
+      dataUrl: "Build/web.data.unityweb",
+      frameworkUrl: "Build/web.framework.js.unityweb",
+      codeUrl: "Build/web.wasm.unityweb",
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: "DefaultCompany",
+      productName: "Coqui Kart PR",
+      productVersion: "1.0",
+      // en el telefono, menos puntos por pantalla para que no vaya lento
+      devicePixelRatio: dedo ? Math.min(devicePixelRatio, 1.5) : devicePixelRatio,
+    }, p => document.querySelector('#avance').style.width = Math.round(p * 100) + '%')
+      .then(() => { document.querySelector('#carga').remove(); canvas.focus(); })
+      .catch(e => document.querySelector('#texto').textContent = 'No se pudo cargar: ' + e);
+  </script>
+</body>
+</html>
